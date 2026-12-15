@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>iOS Simulator - Science 9</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',Tahoma,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0a0e27;padding:10px}
+@media(max-width:700px){body{padding:0}}
+.iphone{width:280px;height:600px;background:#000;border-radius:44px;border:9px solid #1c1c1e;box-shadow:0 0 0 2px #3a3a3c,0 20px 60px rgba(0,0,0,.9),inset 0 0 0 1.5px #2a2a2c;position:relative;overflow:hidden;z-index:10}
+@media(max-width:700px){.iphone{width:94vw;height:calc(94vw * 2.14);max-height:94vh;border-radius:42px}}
+.iphone::before{content:'';position:absolute;left:-12px;top:110px;width:4px;height:28px;background:#1c1c1e;border-radius:3px 0 0 3px;box-shadow:0 42px 0 #1c1c1e,0 84px 0 #1c1c1e}
+.iphone::after{content:'';position:absolute;right:-12px;top:155px;width:4px;height:62px;background:#1c1c1e;border-radius:0 3px 3px 0}
+.notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:105px;height:24px;background:#000;border-radius:0 0 14px 14px;z-index:1000}
+.status{position:absolute;top:0;left:0;right:0;height:40px;display:flex;justify-content:space-between;align-items:center;padding:0 20px;color:#fff;font-size:12px;font-weight:600;z-index:999;pointer-events:none}
+.status .t{padding-top:4px;letter-spacing:.3px}
+.status svg{width:15px;height:15px;fill:#fff}
+.lock{position:absolute;inset:0;z-index:500;transition:opacity .6s,transform .6s;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+.lock.unlocked{opacity:0;transform:scale(1.08);pointer-events:none}
+.lock-bg{position:absolute;inset:0;z-index:0;background-size:cover;background-position:center;background-repeat:no-repeat}
+.lock-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,.05) 35%,rgba(0,0,0,.55) 100%)}
+.lock-date{margin-top:70px;color:#fff;font-size:14px;font-weight:500;text-shadow:0 1px 6px rgba(0,0,0,.6);z-index:1}
+.lock-time{color:#fff;font-size:78px;font-weight:200;letter-spacing:-3px;line-height:1;text-shadow:0 2px 14px rgba(0,0,0,.6);z-index:1;margin-top:2px}
+.swipe{position:absolute;bottom:64px;color:#fff;font-size:10px;opacity:.9;direction:ltr;text-shadow:0 1px 4px rgba(0,0,0,.7);z-index:1;animation:sw 2.5s infinite;cursor:pointer;padding:8px 14px;border-radius:14px}
+.swipe:hover{background:rgba(255,255,255,.15)}
+@keyframes sw{0%,100%{transform:translateY(0);opacity:.7}50%{transform:translateY(-6px);opacity:1}}
+.credit{position:absolute;bottom:14px;color:#fff;font-size:5.5px;opacity:.85;direction:ltr;text-align:center;line-height:1.5;text-shadow:0 1px 3px rgba(0,0,0,.95);z-index:1}
+.pass{position:absolute;inset:0;background:rgba(15,10,30,.88);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);display:flex;flex-direction:column;align-items:center;z-index:600;transform:translateY(100%);transition:transform .45s cubic-bezier(.4,0,.2,1)}
+.pass.show{transform:translateY(0)}
+.pass-title{margin-top:74px;color:#fff;font-size:15px;font-weight:500;direction:ltr}
+.pass-sub{margin-top:6px;color:#fff;font-size:10px;opacity:.7;direction:ltr}
+.dots{display:flex;gap:15px;margin-top:22px;direction:ltr}
+.dot{width:12px;height:12px;border-radius:50%;border:1.5px solid #fff;transition:background .15s}
+.dot.filled{background:#fff}
+.pad{position:absolute;bottom:42px;display:grid;grid-template-columns:repeat(3,62px);gap:13px;justify-content:center;direction:ltr}
+.key{width:62px;height:62px;border-radius:50%;background:rgba(255,255,255,.15);backdrop-filter:blur(10px);color:#fff;font-size:24px;font-weight:300;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .12s;user-select:none;border:.5px solid rgba(255,255,255,.1)}
+.key:active{background:rgba(255,255,255,.4);transform:scale(.9)}
+.key.empty{background:transparent;border:none;cursor:default}
+.key.func{font-size:14px}
+.key.delete{font-size:17px}
+.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}30%{transform:translateX(-10px)}70%{transform:translateX(10px)}}
+.home{position:absolute;inset:0;padding:46px 11px 15px;display:flex;flex-direction:column;transition:opacity .4s;overflow:hidden}
+.home.hidden{opacity:0;pointer-events:none}
+.home-bg{position:absolute;inset:0;z-index:0;background-size:cover;background-position:center;background-repeat:no-repeat}
+.home-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,14,39,.45) 0%,rgba(10,14,39,.25) 50%,rgba(10,14,39,.55) 100%)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px 7px;position:relative;z-index:1;flex:1;align-content:start}
+.app{display:flex;flex-direction:column;align-items:center;cursor:pointer;transition:transform .12s}
+.app:active{transform:scale(.86)}
+.app .icon{width:46px;height:46px;border-radius:11px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.25);position:relative;overflow:hidden}
+.app .icon svg{width:30px;height:30px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
+.app .label{color:#fff;font-size:8.5px;margin-top:4px;text-align:center;max-width:54px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-shadow:0 1px 3px rgba(0,0,0,.9);font-weight:500;direction:ltr}
+.dock{background:rgba(255,255,255,.14);backdrop-filter:blur(25px);-webkit-backdrop-filter:blur(25px);border-radius:19px;padding:7px 6px;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px;border:.5px solid rgba(255,255,255,.08);position:relative;z-index:1}
+.screen{position:absolute;inset:0;background:#f2f2f7;transform:translateX(100%);transition:transform .35s cubic-bezier(.4,0,.2,1);z-index:400;display:flex;flex-direction:column}
+.screen.open{transform:translateX(0)}
+.header{padding:40px 11px 9px;background:rgba(249,249,249,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid #d1d1d6;display:flex;align-items:center;gap:7px}
+.back{background:none;border:none;color:#007aff;font-size:13px;cursor:pointer;font-family:inherit;font-weight:500;direction:ltr}
+.header h2{font-size:13px;font-weight:600;color:#000;flex:1;direction:ltr}
+.body{flex:1;overflow-y:auto;padding:11px;-webkit-overflow-scrolling:touch}
+.body::-webkit-scrollbar{width:3px}
+.body::-webkit-scrollbar-thumb{background:#c7c7cc;border-radius:2px}
+.card{background:#fff;border-radius:13px;padding:13px;margin-bottom:9px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.card h3{font-size:11.5px;color:#007aff;margin-bottom:7px;font-weight:600}
+.card p{font-size:10.5px;line-height:1.8;color:#1c1c1e;margin-bottom:5px}
+.card .en{direction:ltr;text-align:left;color:#0066cc;font-size:9.5px;background:#f0f7ff;padding:5px 7px;border-radius:7px;margin:5px 0;border-left:2.5px solid #007aff;line-height:1.6}
+.card .formula{background:#f0f4ff;padding:7px;border-radius:7px;text-align:center;font-family:'Courier New',monospace;color:#1e3c72;font-weight:600;margin:7px 0;direction:ltr;font-size:10.5px}
+.nav{display:flex;gap:5px;padding:7px 11px;background:rgba(249,249,249,.95);border-top:1px solid #d1d1d6}
+.nav button{flex:1;padding:8px;border-radius:8px;border:none;background:#007aff;color:#fff;font-size:10.5px;font-weight:600;cursor:pointer;font-family:inherit;direction:ltr}
+.nav button:disabled{background:#c7c7cc}
+.pgind{text-align:center;font-size:8.5px;color:#8e8e93;padding:3px;background:#f2f2f7;direction:ltr}
+.gal-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.gal-item{aspect-ratio:1;border-radius:11px;overflow:hidden;position:relative;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;background:#e5e5ea;transition:transform .15s}
+.gal-item:active{transform:scale(.95)}
+.gal-item img{width:100%;height:100%;object-fit:cover;display:block}
+.gal-item .cap{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.85));color:#fff;font-size:7.5px;padding:14px 5px 4px;text-align:center;direction:rtl;z-index:2}
+.viewer{position:absolute;inset:0;background:#000;z-index:700;display:none;flex-direction:column;opacity:0;transition:opacity .3s}
+.viewer.show{display:flex;opacity:1}
+.viewer-top{position:absolute;top:0;left:0;right:0;height:60px;padding:40px 15px 10px;display:flex;justify-content:space-between;align-items:center;z-index:2;background:linear-gradient(180deg,rgba(0,0,0,.7),transparent)}
+.viewer-close{color:#fff;font-size:16px;cursor:pointer;background:rgba(0,0,0,.5);border:none;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:inherit}
+.viewer-count{color:#fff;font-size:12px;font-weight:600;background:rgba(0,0,0,.5);padding:4px 10px;border-radius:12px;direction:ltr}
+.viewer-stage{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;touch-action:pan-y pinch-zoom}
+.viewer-img{max-width:100%;max-height:100%;object-fit:contain;transition:transform .2s;cursor:grab;user-select:none;-webkit-user-drag:none}
+.viewer-img.zoomed{transform:scale(2);cursor:zoom-out}
+.viewer-caption{position:absolute;bottom:80px;left:0;right:0;text-align:center;color:#fff;font-size:12px;text-shadow:0 1px 4px rgba(0,0,0,.8);padding:0 20px;direction:rtl}
+.viewer-nav{position:absolute;bottom:20px;left:0;right:0;display:flex;justify-content:center;gap:20px;z-index:2}
+.viewer-btn{background:rgba(255,255,255,.15);backdrop-filter:blur(20px);border:none;color:#fff;width:48px;height:48px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:20px;font-family:inherit;transition:background .15s}
+.viewer-btn:active{background:rgba(255,255,255,.35)}
+.viewer-btn:disabled{opacity:.3;cursor:not-allowed}
+.insta{background:#fff;border-radius:11px;margin-bottom:9px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.08);border:1px solid #efefef}
+.insta-head{display:flex;align-items:center;gap:7px;padding:8px 9px}
+.insta-av{width:28px;height:28px;border-radius:50%;background:conic-gradient(from 180deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888,#f09433);padding:2px;display:flex;align-items:center;justify-content:center}
+.insta-av-in{width:100%;height:100%;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:11px}
+.insta-name{font-size:9.5px;font-weight:700;color:#262626;direction:ltr;line-height:1.2}
+.insta-name span{display:block;font-size:7px;color:#8e8e93;font-weight:400}
+.insta-img{width:100%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#eee;position:relative;cursor:pointer}
+.insta-img img{width:100%;height:100%;object-fit:cover;display:block}
+.insta-img.liked::after{content:'❤️';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:70px;animation:heartPop .6s ease-out}
+@keyframes heartPop{0%{transform:translate(-50%,-50%) scale(0);opacity:0}50%{transform:translate(-50%,-50%) scale(1.3);opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
+.insta-acts{display:flex;gap:11px;padding:6px 9px 2px;direction:ltr;align-items:center}
+.insta-acts .act{cursor:pointer;display:flex;align-items:center;transition:transform .15s}
+.insta-acts .act:active{transform:scale(.85)}
+.insta-acts svg{width:17px;height:17px;stroke:#262626;fill:none;stroke-width:1.8;transition:all .2s}
+.insta-acts .act.liked svg{fill:#ed4956;stroke:#ed4956}
+.insta-acts .act.saved svg{fill:#262626}
+.insta-likes{padding:2px 9px;font-size:9px;font-weight:600;color:#262626;direction:ltr}
+.insta-cap{padding:3px 9px 4px;font-size:9px;line-height:1.65;color:#262626}
+.insta-cap b{font-weight:700;direction:ltr}
+.insta-cap .hash{color:#00376b;direction:ltr;font-size:8.5px}
+.insta-time{padding:0 9px 8px;font-size:7px;color:#8e8e93;direction:ltr}
+.insta-comments{padding:3px 9px 4px;font-size:8.5px;color:#262626;direction:ltr}
+.comment-item{padding:2px 0;font-size:8.5px;line-height:1.5;color:#262626;direction:ltr}
+.comment-item b{font-weight:600}
+.comment-input-row{display:flex;gap:6px;padding:6px 9px 8px;border-top:1px solid #efefef;align-items:center}
+.comment-input{flex:1;border:none;background:transparent;font-size:9px;font-family:inherit;outline:none;direction:ltr;color:#262626}
+.comment-send{background:none;border:none;color:#0095f6;font-size:9px;font-weight:700;cursor:pointer;font-family:inherit;direction:ltr}
+.insta-stories{display:flex;gap:8px;padding:8px 6px 10px;overflow-x:auto;background:#fff;border-bottom:1px solid #efefef;margin-bottom:8px}
+.insta-stories::-webkit-scrollbar{height:2px}
+.story{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.story-ring{width:44px;height:44px;border-radius:50%;background:conic-gradient(from 180deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888,#f09433);padding:2px;display:flex;align-items:center;justify-content:center;transition:transform .15s}
+.story:active .story-ring{transform:scale(.92)}
+.story-ring.seen{background:#d1d1d6}
+.story-in{width:100%;height:100%;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;overflow:hidden}
+.story-in img{width:100%;height:100%;object-fit:cover}
+.story-label{font-size:7px;color:#262626;max-width:50px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr}
+.story-viewer{position:absolute;inset:0;background:#000;z-index:800;display:none;flex-direction:column;opacity:0;transition:opacity .3s}
+.story-viewer.show{display:flex;opacity:1}
+.story-progress{display:flex;gap:3px;padding:8px 8px 0;padding-top:44px}
+.story-progress-bar{flex:1;height:2px;background:rgba(255,255,255,.3);border-radius:2px;overflow:hidden}
+.story-progress-fill{height:100%;background:#fff;width:0}
+.story-top{display:flex;align-items:center;gap:8px;padding:8px 12px;z-index:2}
+.story-top-av{width:32px;height:32px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;overflow:hidden}
+.story-top-av img{width:100%;height:100%;object-fit:cover}
+.story-top-name{color:#fff;font-size:11px;font-weight:600;direction:ltr}
+.story-top-time{color:rgba(255,255,255,.7);font-size:9px;direction:ltr;margin-left:auto}
+.story-close{color:#fff;background:none;border:none;font-size:20px;cursor:pointer;font-family:inherit}
+.story-media{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.story-media img{max-width:100%;max-height:100%;object-fit:contain}
+.story-caption{position:absolute;bottom:80px;left:0;right:0;text-align:center;color:#fff;font-size:11px;padding:0 20px;text-shadow:0 1px 4px rgba(0,0,0,.8);direction:rtl}
+.story-nav-area{position:absolute;inset:0;display:flex;z-index:1}
+.story-nav-left{flex:1;cursor:pointer}
+.story-nav-right{flex:1;cursor:pointer}
+.reply-box{position:absolute;bottom:20px;left:12px;right:12px;display:flex;gap:8px;z-index:3}
+.reply-input{flex:1;background:rgba(0,0,0,.5);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:10px 14px;color:#fff;font-size:11px;font-family:inherit;outline:none;direction:rtl}
+.reply-input::placeholder{color:rgba(255,255,255,.6)}
+.reply-send{background:rgba(255,255,255,.2);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.3);border-radius:50%;width:42px;height:42px;color:#fff;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center}
+.calc-disp{background:#000;color:#fff;padding:20px 13px 13px;text-align:left;font-size:32px;font-weight:200;min-height:88px;display:flex;align-items:flex-end;justify-content:flex-end;word-break:break-all;direction:ltr}
+.calc-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px;background:#000;flex:1}
+.ck{aspect-ratio:1;border-radius:50%;border:none;font-size:17px;font-weight:400;cursor:pointer;background:#333;color:#fff;font-family:inherit}
+.ck.op{background:#ff9500}
+.ck.fn{background:#a5a5a5;color:#000}
+.ck.zero{grid-column:span 2;border-radius:32px;aspect-ratio:auto}
+.slist{background:#fff;border-radius:13px;overflow:hidden}
+.sitem{padding:10px 13px;border-bottom:1px solid #e5e5ea;display:flex;align-items:center;gap:9px;font-size:10.5px}
+.sitem:last-child{border-bottom:none}
+.sitem .sic{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.files-list{background:#fff;border-radius:13px;overflow:hidden}
+.file-item{padding:10px 13px;border-bottom:1px solid #e5e5ea;display:flex;align-items:center;gap:9px;font-size:10.5px;cursor:pointer}
+.file-item:last-child{border-bottom:none}
+.file-icon{width:26px;height:32px;border-radius:4px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:8px;font-weight:700;flex-shrink:0}
+.file-name{flex:1;direction:ltr;font-weight:500}
+.file-meta{font-size:8px;color:#8e8e93;direction:ltr}
+.file-preview{width:100%;border-radius:10px;margin-top:8px;background:#f2f2f7;min-height:180px;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:20px;text-align:center;color:#8e8e93;font-size:10px}
+</style>
+</head>
+<body>
+<div class="iphone">
+<div class="notch"></div>
+<div class="status"><span class="t" id="st">09:41</span><span style="display:flex;gap:4px"><svg viewBox="0 0 24 24"><path d="M2 22h20V2z" opacity=".4"/><path d="M17 7v13h3V7zM12 11v9h3v-9zM7 15v5h3v-5z"/></svg><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="11" rx="2"/><rect x="20" y="10" width="2" height="5"/><rect x="4" y="9" width="12" height="7" fill="#0f0"/></svg></span></div>
+
+<div class="lock" id="lock">
+<div class="lock-bg" id="lockBg"></div>
+<div class="lock-date" id="lkDate">Monday, December 25</div>
+<div class="lock-time" id="lkTime">09:41</div>
+<div class="swipe" id="swipe">Swipe up to unlock ↑</div>
+<div class="credit">Designer: Hajar Salavati<br>Teacher: Mrs. Shah Bala • School: Faraji</div>
+</div>
+
+<div class="pass" id="pass">
+<div class="pass-title">Enter Passcode</div>
+<div class="pass-sub">4-digit code</div>
+<div class="dots" id="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+<div class="pad">
+<div class="key" data-n="1">1</div><div class="key" data-n="2">2</div><div class="key" data-n="3">3</div>
+<div class="key" data-n="4">4</div><div class="key" data-n="5">5</div><div class="key" data-n="6">6</div>
+<div class="key" data-n="7">7</div><div class="key" data-n="8">8</div><div class="key" data-n="9">9</div>
+<div class="key empty"></div><div class="key" data-n="0">0</div><div class="key func delete" id="del">⌫</div>
+</div></div>
+
+<div class="home hidden" id="home">
+<div class="home-bg" id="homeBg"></div>
+<div class="grid">
+<div class="app" data-a="l1"><div class="icon" style="background:linear-gradient(135deg,#ff6b6b,#ee5a6f)"><svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="12" r="2.5"/><ellipse cx="12" cy="5" rx="2" ry="3.5" fill="none" stroke="#fff" stroke-width="1.5"/><ellipse cx="12" cy="19" rx="2" ry="3.5" fill="none" stroke="#fff" stroke-width="1.5"/><ellipse cx="5" cy="12" rx="3.5" ry="2" fill="none" stroke="#fff" stroke-width="1.5"/><ellipse cx="19" cy="12" rx="3.5" ry="2" fill="none" stroke="#fff" stroke-width="1.5"/></svg></div><div class="label">Chemistry</div></div>
+<div class="app" data-a="l2"><div class="icon" style="background:linear-gradient(135deg,#4facfe,#00f2fe)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><circle cx="10" cy="15" r="1" fill="#fff"/><circle cx="14" cy="17" r=".7" fill="#fff"/><circle cx="13" cy="13" r=".6" fill="#fff"/></svg></div><div class="label">Atoms</div></div>
+<div class="app" data-a="l3"><div class="icon" style="background:linear-gradient(135deg,#43e97b,#38f9d7)"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2C8 2 5 5 5 9c0 3 1.5 5 3 6v3c0 1 1 2 2 2h4c1 0 2-1 2-2v-3c1.5-1 3-3 3-6 0-4-3-7-7-7z"/></svg></div><div class="label">Biology</div></div>
+<div class="app" data-a="l4"><div class="icon" style="background:linear-gradient(135deg,#fa709a,#fee140)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 12h4l2-7 4 14 2-7h6"/></svg></div><div class="label">Physics</div></div>
+<div class="app" data-a="l5"><div class="icon" style="background:linear-gradient(135deg,#a855f7,#6366f1)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1.5" fill="#fff"/></svg></div><div class="label">Forces</div></div>
+<div class="app" data-a="l6"><div class="icon" style="background:linear-gradient(135deg,#06beb6,#48b1bf)"><svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18" stroke="#06beb6" stroke-width="1.5" fill="none"/></svg></div><div class="label">Geology</div></div>
+<div class="app" data-a="gal"><div class="icon" style="background:linear-gradient(135deg,#ff9a9e,#fecfef)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5" fill="#fff"/><path d="M21 16l-5-5-9 9"/></svg></div><div class="label">Gallery</div></div>
+<div class="app" data-a="insta"><div class="icon" style="background:radial-gradient(circle at 30% 110%,#fdf497 0%,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285AEB 90%)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="#fff"/></svg></div><div class="label">Instagram</div></div>
+<div class="app" data-a="cal"><div class="icon" style="background:#fff;flex-direction:column"><div style="color:#ff3b30;font-size:6px;font-weight:700;margin-top:4px">MON</div><div style="color:#000;font-size:19px;font-weight:300;line-height:1">25</div></div><div class="label">Calendar</div></div>
+<div class="app" data-a="wea"><div class="icon" style="background:linear-gradient(180deg,#4a90e2,#67b8f7)"><svg viewBox="0 0 24 24" fill="#fff"><circle cx="9" cy="9" r="4"/><path d="M6 15h11a3 3 0 1 1 0 6H6a3 3 0 1 1 0-6z"/></svg></div><div class="label">Weather</div></div>
+<div class="app" data-a="notes"><div class="icon" style="background:linear-gradient(180deg,#fff9c4,#ffe082)"><svg viewBox="0 0 24 24" fill="none" stroke="#f57f17" stroke-width="2"><path d="M5 3h14v18H5z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></div><div class="label">Notes</div></div>
+<div class="app" data-a="files"><div class="icon" style="background:linear-gradient(135deg,#0ea5e9,#0284c7)"><svg viewBox="0 0 24 24" fill="#fff"><path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z"/></svg></div><div class="label">Files</div></div>
+</div>
+<div class="dock">
+<div class="app" data-a="calc"><div class="icon" style="background:linear-gradient(135deg,#2c2c2e,#1c1c1e)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="4" y="2" width="16" height="20" rx="2"/><rect x="7" y="5" width="10" height="4" fill="#fff" stroke="none"/><circle cx="8" cy="13" r="1" fill="#fff"/><circle cx="12" cy="13" r="1" fill="#fff"/><circle cx="16" cy="13" r="1" fill="#fff"/><circle cx="8" cy="17" r="1" fill="#fff"/><circle cx="12" cy="17" r="1" fill="#fff"/><circle cx="16" cy="17" r="1" fill="#ff9500"/></svg></div><div class="label">Calculator</div></div>
+<div class="app" data-a="files"><div class="icon" style="background:linear-gradient(135deg,#0ea5e9,#0284c7)"><svg viewBox="0 0 24 24" fill="#fff"><path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z"/></svg></div><div class="label">Files</div></div>
+<div class="app" data-a="gal"><div class="icon" style="background:linear-gradient(135deg,#ff9a9e,#fecfef)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5" fill="#fff"/><path d="M21 16l-5-5-9 9"/></svg></div><div class="label">Photos</div></div>
+<div class="app" data-a="set"><div class="icon" style="background:linear-gradient(135deg,#8e8e93,#636366)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div><div class="label">Settings</div></div>
+</div></div>
+
+<div class="screen" id="scr">
+<div class="header"><button class="back" id="bk">‹ Back</button><h2 id="ttl"></h2></div>
+<div class="body" id="bdy"></div>
+<div id="nav"></div>
+</div>
+
+<div class="viewer" id="viewer">
+<div class="viewer-top"><button class="viewer-close" id="vClose">✕</button><span class="viewer-count" id="vCount">1 / 11</span></div>
+<div class="viewer-stage" id="vStage"><img class="viewer-img" id="vImg" alt=""></div>
+<div class="viewer-caption" id="vCap"></div>
+<div class="viewer-nav"><button class="viewer-btn" id="vPrev">‹</button><button class="viewer-btn" id="vNext">›</button></div>
+</div>
+
+<div class="story-viewer" id="storyViewer">
+<div class="story-progress" id="sProgress"></div>
+<div class="story-top"><div class="story-top-av" id="sTopAv"></div><div class="story-top-name" id="sTopName"></div><div class="story-top-time">2h</div><button class="story-close" id="sClose">✕</button></div>
+<div class="story-media"><div class="story-nav-area"><div class="story-nav-left" id="sPrev"></div><div class="story-nav-right" id="sNext"></div></div><img id="sMedia" alt=""><div class="story-caption" id="sCaption"></div></div>
+<div class="reply-box"><input type="text" class="reply-input" id="sReplyInput" placeholder="Send message..."><button class="reply-send" id="sReplyBtn">➤</button></div>
+</div>
+</div>
+
+<script>
+const BG_URL='https://s6.uupload.ir/files/۲۰۲۶۱۱۲۶_۱۷۰۰۱۵_u0m4u.jpg';
+const IMG={
+g1:'https://s6.uupload.ir/files/img_20261215_010433_061_nhan5.jpg',
+g2:'https://s6.uupload.ir/files/img_20261215_010437_606_nhnh9.jpg',
+g3:'https://s6.uupload.ir/files/img_20261215_010445_220_sby68.jpg',
+g4:'https://s6.uupload.ir/files/img_20261215_010506_718_74421.jpg',
+g5:'https://s6.uupload.ir/files/img_20261215_010511_192_w41y6.jpg',
+g6:'https://s6.uupload.ir/files/img_20261215_010712_567_67rka.jpg',
+g7:'https://s6.uupload.ir/files/img_20261215_010712_604_uusth.jpg',
+g8:'https://s6.uupload.ir/files/img_20261215_010748_022_226h9.jpg',
+g9:'https://s6.uupload.ir/files/img_20261215_010748_442_1iju1.jpg',
+g10:'https://s6.uupload.ir/files/img_20261215_011110_825_q1o3u.jpg',
+g11:'https://s6.uupload.ir/files/img_20261215_011036_198_jvl0w.jpg'
+};
+document.getElementById('lockBg').style.backgroundImage='url("'+BG_URL+'")';
+document.getElementById('homeBg').style.backgroundImage='url("'+BG_URL+'")';
+
+const gallery=[
+{img:IMG.g1,cap:'کدو حلوایی'},{img:IMG.g2,cap:'مربای کدو'},{img:IMG.g3,cap:'مربای ستاره‌ای'},
+{img:IMG.g4,cap:'بلور آبی'},{img:IMG.g5,cap:'قاب بلور'},{img:IMG.g6,cap:'پیوند Cl₂'},
+{img:IMG.g7,cap:'درختک بلور'},{img:IMG.g8,cap:'پیوند Al₂O₃'},{img:IMG.g9,cap:'ماکت ورقه‌ها'},
+{img:IMG.g10,cap:'انواع ورقه'},{img:IMG.g11,cap:'گسل'}
+];
+
+const instaState={likes:{},comments:{},saved:{},storiesSeen:{}};
+const instaPosts=[
+{id:0,av:'🔬',name:'science_9',caption:'Speed of light ≈ 300,000 km/s ⚡<br>سرعت نور حدود ۳۰۰٬۰۰۰ کیلومتر بر ثانیه است',img:IMG.g6,hash:'#physics #light',baseLikes:12483,time:'2 hours ago'},
+{id:1,av:'🌍',name:'earth_news',caption:'Earth moves 30 km/s around Sun 🌞<br>زمین هر ثانیه ۳۰ کیلومتر دور خورشید می‌گردد',img:IMG.g9,hash:'#astronomy #earth',baseLikes:8721,time:'5 hours ago'},
+{id:2,av:'🧪',name:'chemistry_fun',caption:'Atoms are building blocks 🧱<br>اتم‌ها بلوک‌های سازنده همه چیز هستند',img:IMG.g8,hash:'#chemistry #atoms',baseLikes:15290,time:'8 hours ago'},
+{id:3,av:'🌋',name:'geology_world',caption:'Plate tectonics shapes Earth 🌍<br>زمین‌ساخت ورقه‌ای سیاره ما را شکل می‌دهد',img:IMG.g9,hash:'#geology #tectonics',baseLikes:6834,time:'12 hours ago'},
+{id:4,av:'💎',name:'crystal_lab',caption:'Beautiful blue crystals 💎<br>بلورهای آبی زیبا',img:IMG.g4,hash:'#crystals #science',baseLikes:22156,time:'1 day ago'}
+];
+const instaStories=[
+{av:'🔬',label:'science_9',img:IMG.g6,caption:'Speed of light ⚡'},
+{av:'🌍',label:'earth_news',img:IMG.g9,caption:'Earth orbit 🌞'},
+{av:'🧪',label:'chemistry',img:IMG.g8,caption:'Atoms 🧱'},
+{av:'💎',label:'crystal_lab',img:IMG.g4,caption:'Crystals 💎'},
+{av:'🎃',label:'pumpkin',img:IMG.g1,caption:'Pumpkin jam 🎃'},
+{av:'🌋',label:'geology',img:IMG.g9,caption:'Tectonics 🌍'}
+];
+
+const lessons={
+l1:{title:'Chemistry - فصل ۲',pages:[
+{title:'رفتار اتم‌ها با یکدیگر',html:'<p>مواد پیرامون ما ویژگی‌های گوناگونی دارند و به حالت‌های جامد، مایع و گاز یافت می‌شوند. همه مواد از اتم ساخته شده‌اند. اتم‌ها به روش‌های گوناگون با هم ترکیب می‌شوند و یون‌ها و مولکول‌ها را می‌سازند.</p><div class="en">Materials exist as solids, liquids, and gases. All are made of atoms. Atoms combine in different ways to form ions and molecules.</div>'},
+{title:'ترکیبات و کاربردشان',html:'<p><b>اتیلن گلیکول:</b> ضد یخ رادیاتور خودرو.</p><div class="en">Ethylene glycol: car radiator antifreeze.</div><p><b>آمونیاک:</b> کود برای رشد گیاهان.</p><div class="en">Ammonia: fertilizer for plant growth.</div><p><b>اتانول:</b> ضدعفونی بیمارستان‌ها.</p><div class="en">Ethanol: disinfecting hospitals.</div><p><b>آب آهک:</b> برای ترد شدن مربای کدو.</p><div class="en">Limewater: makes pumpkin jam crisp.</div>'},
+{title:'نکات مهم',html:'<p><b>نکته ۱:</b> ذرات سازنده این ترکیب‌ها یون‌ها یا مولکول‌ها هستند؛ شکر از مولکول‌های چنداتمی و نمک خوراکی از یون‌ها تشکیل شده است.</p><div class="en">Note 1: Sugar has polyatomic molecules; table salt consists of ions.</div><p><b>نکته ۲:</b> ذرات سازنده این مواد با هم فرق دارند، پس ویژگی آن‌ها نیز متفاوت خواهد بود.</p><div class="en">Note 2: Different particles → different properties.</div><p><b>نکته ۳:</b> ویژگی مواد به نوع ذره‌های سازنده آن‌ها بستگی دارد.</p><div class="en">Note 3: Properties depend on constituent particles.</div>'}]},
+l2:{title:'Atoms - Bonds',pages:[
+{title:'پیوند کووالانسی (Cl₂)',html:'<p>در مولکول کلر، هر اتم Cl یک الکترون به اشتراک می‌گذارد تا به آرایش پایدار برسد؛ پیوند Cl–Cl.</p><div class="en">In Cl₂, each Cl shares one electron to reach stable octet: Cl–Cl.</div>'},
+{title:'پیوند یونی (Al₂O₃)',html:'<p>آلومینیوم ۳ الکترون از دست می‌دهد (Al³⁺) و اکسیژن ۲ الکترون می‌گیرد (O²⁻)؛ نسبت ۲ به ۳ برای خنثی شدن.</p><div class="en">Al loses 3 e⁻ (Al³⁺), O gains 2 e⁻ (O²⁻); 2:3 ratio for neutrality.</div><div class="formula">2Al + 3O → Al₂O₃</div>'}]},
+l3:{title:'Biology - فصل ۳',pages:[
+{title:'مقدمه فصل ۳',html:'<p>در این فصل با ویژگی‌های موجودات زنده و ساختار بدن آن‌ها آشنا می‌شویم. همه موجودات زنده از سلول ساخته شده‌اند.</p><div class="en">In this chapter we learn about living organisms and their body structure. All living things are made of cells.</div>'},
+{title:'سلول و اندام‌ها',html:'<p><b>سلول:</b> کوچک‌ترین واحد زنده بدن. سلول‌ها با هم بافت‌ها، اندام‌ها و دستگاه‌های بدن را می‌سازند.</p><div class="en">Cell: smallest living unit. Cells form tissues, organs, and body systems.</div>'},
+{title:'دستگاه‌های بدن',html:'<p>دستگاه گردش خون، تنفس، گوارش، عصبی و حرکتی، مهم‌ترین دستگاه‌های بدن انسان هستند.</p><div class="en">Circulatory, respiratory, digestive, nervous, and locomotor systems are major human body systems.</div>'},
+{title:'نکات مهم',html:'<p><b>نکته ۱:</b> سلول‌ها با تقسیم شدن، سلول‌های جدید می‌سازند و باعث رشد و ترمیم بدن می‌شوند.</p><div class="en">Note 1: Cells divide to make new cells for growth and repair.</div><p><b>نکته ۲:</b> هر اندام از چند نوع بافت ساخته شده است.</p><div class="en">Note 2: Each organ is made of several tissue types.</div>'}]},
+l4:{title:'Physics - فصل ۴ حرکت',pages:[
+{title:'حرکت در همه جا',html:'<p>همه چیز در جهان در حرکت است؛ حتی زمین. سرعت چرخش زمین ۵ km/s، به دور خورشید ۳۰ km/s، منظومه شمسی ۲۵۰ km/s و کهکشان ۳۰۰ km/s.</p><div class="en">Everything is in motion. Earth rotation 5 km/s; orbit 30 km/s; solar system 250 km/s; Milky Way 300 km/s.</div>'},
+{title:'مسافت و جابه‌جایی',html:'<p><b>مسافت:</b> مجموع طول مسیر طی شده. <b>جابه‌جایی:</b> کوتاه‌ترین فاصله بین مبدأ و مقصد (بردار d).</p><div class="en">Distance: total path. Displacement: shortest straight path (vector d).</div><div class="formula">Distance = 1418 m = 1.418 km</div>'},
+{title:'تندی متوسط',html:'<p>مقدار مسافت پیموده شده در واحد زمان.</p><div class="en">Average speed = distance / time.</div><div class="formula">v = d / t</div><p><b>مثال:</b> ۸۴۰ متر در ۶۰ ثانیه → ۱۴ m/s</p><div class="en">Example: 840 m / 60 s = 14 m/s</div>'},
+{title:'سرعت متوسط',html:'<p>مقدار جابه‌جایی در واحد زمان.</p><div class="en">Average velocity = displacement / time.</div><div class="formula">V = Δx / t</div><p><b>مثال:</b> ۱۱۳ متر به شرق در ۸ ثانیه → ۱۴ m/s شرق</p><div class="en">113 m east / 8 s = 14 m/s east = 50.4 km/h</div>'},
+{title:'تفاوت تندی و سرعت',html:'<p>تندی فقط اندازه دارد، سرعت هم اندازه و هم جهت دارد.</p><div class="en">Speed: magnitude only. Velocity: magnitude + direction.</div>'}]},
+l5:{title:'Forces - فصل ۵',pages:[
+{title:'نیرو چیست؟',html:'<p><b>نیرو:</b> عاملی که باعث تغییر حرکت یا تغییر شکل جسم می‌شود. یکای نیرو نیوتون (N) است.</p><div class="en">Force: an agent that changes motion or shape. SI unit: Newton (N).</div>'},
+{title:'قوانین نیوتن',html:'<p><b>قانون اول (اینرسی):</b> هر جسم ساکن، ساکن می‌ماند و هر جسم متحرک با سرعت ثابت در خط راست حرکت می‌کند، مگر نیروی خالصی به آن وارد شود.</p><div class="en">First Law (Inertia): An object stays at rest or moves at constant velocity unless acted on by a net force.</div><p><b>قانون دوم:</b> F = m × a</p><div class="en">Second Law: F = m × a</div><p><b>قانون سوم:</b> برای هر عمل، عکس‌العملی برابر و در جهت مخالف وجود دارد.</p><div class="en">Third Law: For every action, an equal and opposite reaction.</div>'},
+{title:'انواع نیروها',html:'<p><b>گرانش، اصطکاک، عمودی سطح، کشش</b> از مهم‌ترین نیروها هستند.</p><div class="en">Gravity, friction, normal force, tension are important forces.</div>'},
+{title:'وزن و جرم',html:'<p><b>جرم:</b> مقدار ماده‌ی سازنده جسم (کیلوگرم). <b>وزن:</b> نیروی گرانشی وارد بر جسم: W = m × g</p><div class="en">Mass: amount of matter (kg). Weight: gravitational force: W = m × g.</div><p>روی زمین g ≈ ۹/۸ N/kg</p><div class="en">On Earth g ≈ 9.8 N/kg</div>'},
+{title:'نکته‌های مهم',html:'<p><b>نکته ۱:</b> نیروی خالص صفر یعنی جسم ساکن است یا با سرعت ثابت حرکت می‌کند.</p><div class="en">Note 1: Net force zero means at rest or constant velocity.</div><p><b>نکته ۲:</b> نیروهای کنش و واکنش بر دو جسم مختلف وارد می‌شوند.</p><div class="en">Note 2: Action-reaction forces act on two different bodies.</div>'}]},
+l6:{title:'Geology - فصل ۶',pages:[
+{title:'زمین‌ساخت ورقه‌ای',html:'<p><b>واگرا:</b> دور شونده. <b>همگرا:</b> نزدیک شونده. <b>ترادیس:</b> امتدادلغز.</p><div class="en">Divergent: apart. Convergent: together. Transform: slide past.</div>'},
+{title:'نظریه‌ها و شواهد',html:'<p>بالسن‌های مغناطیسی، جریان‌های همرفت، فسیل‌های موزازوروس و گلوسوپتریس.</p><div class="en">Paleomagnetism, convection currents, Mesosaurus & Glossopteris fossils.</div>'},
+{title:'لایه‌های زمین',html:'<p>سنگ‌کره، خمیرکره، گوشته زیرین، هسته خارجی، هسته داخلی. پانگه‌آ به لورازیا و گندوانا تقسیم شد.</p><div class="en">Lithosphere, asthenosphere, lower mantle, outer core, inner core. Pangaea split into Laurasia and Gondwana.</div>'}]}
+};
+
+const PASS='2316';let ent='';
+const dots=document.querySelectorAll('.dot');
+const lock=document.getElementById('lock'),pass=document.getElementById('pass'),home=document.getElementById('home'),scr=document.getElementById('scr'),ttl=document.getElementById('ttl'),bdy=document.getElementById('bdy'),nav=document.getElementById('nav');
+
+function updDots(){dots.forEach((d,i)=>d.classList.toggle('filled',i<ent.length));}
+function check(){if(ent===PASS){setTimeout(()=>{lock.classList.add('unlocked');pass.classList.remove('show');home.classList.remove('hidden');},180);}else{pass.classList.add('shake');setTimeout(()=>{pass.classList.remove('shake');ent='';updDots();},350);}}
+document.getElementById('swipe').addEventListener('click',()=>{pass.classList.add('show');ent='';updDots();});
+document.querySelectorAll('.key[data-n]').forEach(k=>k.addEventListener('click',()=>{if(ent.length<4){ent+=k.dataset.n;updDots();if(ent.length===4)check();}}));
+document.getElementById('del').addEventListener('click',()=>{ent=ent.slice(0,-1);updDots();});
+
+function tick(){const d=new Date();const h=String(d.getHours()).padStart(2,'0'),m=String(d.getMinutes()).padStart(2,'0');const t=h+':'+m;document.getElementById('st').textContent=t;document.getElementById('lkTime').textContent=t;const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],months=['January','February','March','April','May','June','July','August','September','October','November','December'];document.getElementById('lkDate').textContent=days[d.getDay()]+', '+months[d.getMonth()]+' '+d.getDate();}
+tick();setInterval(tick,1000);
+
+let curL=null,curP=0;
+function openApp(a){
+if(lessons[a]){openLesson(a);}
+else if(a==='gal'){openGallery();}
+else if(a==='insta'){openInsta();}
+else if(a==='calc'){openCalc();}
+else if(a==='set'){openSettings();}
+else if(a==='files'){openFiles();}
+else if(a==='cal'){openSimple('Calendar','📅','Calendar ready','تقویم آماده است');}
+else if(a==='wea'){openSimple('Weather','🌤️','22°C, Sunny','۲۲ درجه، آفتابی');}
+else if(a==='notes'){openSimple('Notes','📝','Coming soon','به‌زودی');}
+}
+function openScreen(t,h){ttl.textContent=t;bdy.innerHTML=h;nav.innerHTML='';scr.classList.add('open');}
+document.getElementById('bk').addEventListener('click',()=>{scr.classList.remove('open');curL=null;});
+
+function openLesson(k){curL=k;curP=0;renderLesson();scr.classList.add('open');}
+function renderLesson(){
+const L=lessons[curL];ttl.textContent=L.title;const p=L.pages[curP];
+bdy.innerHTML='<div class="card"><h3>'+p.title+'</h3>'+p.html+'</div>';
+nav.innerHTML='<div class="pgind">Page '+(curP+1)+' / '+L.pages.length+'</div><div class="nav"><button id="pv" '+(curP===0?'disabled':'')+'>‹ Prev</button><button id="nx" '+(curP===L.pages.length-1?'disabled':'')+'>Next ›</button></div>';
+const pv=document.getElementById('pv'),nx=document.getElementById('nx');
+if(pv)pv.onclick=()=>{if(curP>0){curP--;renderLesson();}};
+if(nx)nx.onclick=()=>{if(curP<L.pages.length-1){curP++;renderLesson();}};
+}
+
+function openGallery(){
+let h='<div class="gal-grid">';
+gallery.forEach((g,i)=>{h+='<div class="gal-item" onclick="openViewer('+i+')"><img src="'+g.img+'" alt=""><div class="cap">'+g.cap+'</div></div>';});
+h+='</div>';openScreen('Gallery',h);
+}
+
+let curIdx=0;
+function openViewer(i){curIdx=i;document.getElementById('vImg').src=gallery[i].img;document.getElementById('vCap').textContent=gallery[i].cap;document.getElementById('vCount').textContent=(i+1)+' / '+gallery.length;document.getElementById('vPrev').disabled=i===0;document.getElementById('vNext').disabled=i===gallery.length-1;document.getElementById('vImg').classList.remove('zoomed');document.getElementById('viewer').classList.add('show');}
+document.getElementById('vClose').onclick=()=>{document.getElementById('viewer').classList.remove('show');};
+document.getElementById('vPrev').onclick=()=>{if(curIdx>0){curIdx--;document.getElementById('vImg').src=gallery[curIdx].img;document.getElementById('vCap').textContent=gallery[curIdx].cap;document.getElementById('vCount').textContent=(curIdx+1)+' / '+gallery.length;document.getElementById('vPrev').disabled=curIdx===0;document.getElementById('vNext').disabled=curIdx===gallery.length-1;document.getElementById('vImg').classList.remove('zoomed');}};
+document.getElementById('vNext').onclick=()=>{if(curIdx<gallery.length-1){curIdx++;document.getElementById('vImg').src=gallery[curIdx].img;document.getElementById('vCap').textContent=gallery[curIdx].cap;document.getElementById('vCount').textContent=(curIdx+1)+' / '+gallery.length;document.getElementById('vPrev').disabled=curIdx===0;document.getElementById('vNext').disabled=curIdx===gallery.length-1;document.getElementById('vImg').classList.remove('zoomed');}};
+document.getElementById('vImg').onclick=function(e){e.stopPropagation();this.classList.toggle('zoomed');};
+
+function formatLikes(n){return n.toLocaleString('en-US')+' likes';}
+function openInsta(){
+let h='<div class="insta-stories">';
+instaStories.forEach((s,i)=>{const seen=instaState.storiesSeen[i];h+='<div class="story" onclick="openStory('+i+')"><div class="story-ring '+(seen?'seen':'')+'"><div class="story-in"><img src="'+s.img+'" alt=""></div></div><div class="story-label">'+s.label+'</div></div>';});
+h+='</div>';
+instaPosts.forEach(p=>{
+const liked=instaState.likes[p.id],saved=instaState.saved[p.id],comments=instaState.comments[p.id]||[],totalLikes=p.baseLikes+(liked?1:0);
+h+='<div class="insta"><div class="insta-head"><div class="insta-av"><div class="insta-av-in">'+p.av+'</div></div><div class="insta-name">'+p.name+'<span>Science 9</span></div><div style="margin-left:auto;font-size:13px">⋯</div></div><div class="insta-img" onclick="toggleLike('+p.id+')"><img src="'+p.img+'" alt=""></div><div class="insta-acts"><div class="act '+(liked?'liked':'')+'" onclick="toggleLike('+p.id+')"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div><div class="act" onclick="toggleComments('+p.id+')"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="act" onclick="sharePost()"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></div><div class="act '+(saved?'saved':'')+'" style="margin-left:auto" onclick="toggleSave('+p.id+')"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></div></div><div class="insta-likes">'+formatLikes(totalLikes)+'</div><div class="insta-cap"><b>'+p.name+'</b> '+p.caption+' <span class="hash">'+p.hash+'</span></div>';
+if(comments.length>0){h+='<div class="insta-comments">';comments.forEach(c=>{h+='<div class="comment-item"><b>'+c.user+'</b> '+c.text+'</div>';});h+='</div>';}
+h+='<div class="comment-input-row" id="cRow'+p.id+'" style="display:none"><input type="text" class="comment-input" id="cInput'+p.id+'" placeholder="Add a comment..." onkeypress="if(event.key===\'Enter\')addComment('+p.id+')"><button class="comment-send" onclick="addComment('+p.id+')">Post</button></div><div class="insta-time">'+p.time+'</div></div>';
+});
+openScreen('Instagram',h);
+}
+function toggleLike(id){instaState.likes[id]=!instaState.likes[id];openInsta();}
+function toggleSave(id){instaState.saved[id]=!instaState.saved[id];openInsta();}
+function toggleComments(id){const row=document.getElementById('cRow'+id);if(row){row.style.display=row.style.display==='none'?'flex':'none';if(row.style.display==='flex'){document.getElementById('cInput'+id).focus();}}}
+function addComment(id){const inp=document.getElementById('cInput'+id);const text=inp.value.trim();if(!text)return;if(!instaState.comments[id])instaState.comments[id]=[];instaState.comments[id].push({user:'you',text:text});openInsta();}
+function sharePost(){if(navigator.share){navigator.share({title:'Science 9',text:'Check this post!'}).catch(()=>{});}else{alert('Link copied!');}}
+
+let curStory=0,storyTimer=null;
+function openStory(i){curStory=i;document.getElementById('storyViewer').classList.add('show');instaState.storiesSeen[i]=true;renderStory();startStoryTimer();}
+function renderStory(){
+const s=instaStories[curStory];
+document.getElementById('sTopAv').innerHTML='<img src="'+s.img+'" alt="">';
+document.getElementById('sTopName').textContent=s.label;
+document.getElementById('sMedia').src=s.img;
+document.getElementById('sCaption').textContent=s.caption;
+document.getElementById('sReplyInput').value='';
+let h='';instaStories.forEach((_,i)=>{h+='<div class="story-progress-bar"><div class="story-progress-fill" id="spf'+i+'"></div></div>';});
+document.getElementById('sProgress').innerHTML=h;
+document.getElementById('spf'+curStory).style.width='100%';
+}
+function startStoryTimer(){clearTimeout(storyTimer);const el=document.getElementById('spf'+curStory);if(el){el.style.transition='none';el.style.width='0';setTimeout(()=>{el.style.transition='width 5s linear';el.style.width='100%';},30);}storyTimer=setTimeout(()=>{nextStory();},5000);}
+function nextStory(){if(curStory<instaStories.length-1){curStory++;renderStory();startStoryTimer();}else{closeStory();}}
+function prevStory(){if(curStory>0){curStory--;renderStory();startStoryTimer();}}
+function closeStory(){clearTimeout(storyTimer);document.getElementById('storyViewer').classList.remove('show');}
+document.getElementById('sClose').onclick=closeStory;
+document.getElementById('sNext').onclick=nextStory;
+document.getElementById('sPrev').onclick=prevStory;
+document.getElementById('sReplyBtn').onclick=()=>{const v=document.getElementById('sReplyInput').value.trim();if(v){alert('Message sent: '+v);document.getElementById('sReplyInput').value='';}};
+document.getElementById('sReplyInput').addEventListener('keypress',e=>{if(e.key==='Enter')document.getElementById('sReplyBtn').click();});
+
+function openSettings(){openScreen('Settings','<div class="slist"><div class="sitem"><div class="sic" style="background:#ff9500">🔒</div>Passcode: 2316</div><div class="sitem"><div class="sic" style="background:#007aff">👩‍🎨</div>Designer: Hajar Salavati</div><div class="sitem"><div class="sic" style="background:#34c759">👩‍🏫</div>Teacher: Mrs. Shah Bala</div><div class="sitem"><div class="sic" style="background:#af52de">🏫</div>School: Faraji</div></div>');}
+function openSimple(t,i,en,fa){openScreen(t,'<div class="card" style="text-align:center"><div style="font-size:54px">'+i+'</div><p>'+fa+'</p><div class="en">'+en+'</div></div>');}
+
+const filesList=[
+{name:'lesson1.pdf',meta:'PDF • Chemistry',icon:'PDF'},
+{name:'lesson2.pdf',meta:'PDF • Atoms',icon:'PDF'},
+{name:'lesson3.pdf',meta:'PDF • Biology',icon:'PDF'},
+{name:'lesson4.pdf',meta:'PDF • Physics',icon:'PDF'},
+{name:'lesson5.pdf',meta:'PDF • Forces',icon:'PDF'},
+{name:'lesson6.pdf',meta:'PDF • Geology',icon:'PDF'},
+{name:'g1.jpg',meta:'Image • کدو حلوایی',icon:'IMG'},
+{name:'g2.jpg',meta:'Image • مربا',icon:'IMG'},
+{name:'g3.jpg',meta:'Image • مربای ستاره‌ای',icon:'IMG'},
+{name:'g4.jpg',meta:'Image • بلور آبی',icon:'IMG'},
+{name:'g5.jpg',meta:'Image • قاب بلور',icon:'IMG'},
+{name:'g6.jpg',meta:'Image • پیوند Cl₂',icon:'IMG'},
+{name:'g7.jpg',meta:'Image • درختک بلور',icon:'IMG'},
+{name:'g8.jpg',meta:'Image • پیوند Al₂O₃',icon:'IMG'},
+{name:'g9.jpg',meta:'Image • ماکت ورقه‌ها',icon:'IMG'},
+{name:'g10.jpg',meta:'Image • انواع ورقه',icon:'IMG'},
+{name:'g11.jpg',meta:'Image • گسل',icon:'IMG'}
+];
+function openFiles(){
+let h='<div class="files-list">';
+filesList.forEach(f=>{h+='<div class="file-item" onclick="openFile(\''+f.name+'\')"><div class="file-icon" style="background:'+(f.icon==='PDF'?'#ff3b30':'#0ea5e9')+'">'+f.icon+'</div><div class="file-name">'+f.name+'<div class="file-meta">'+f.meta+'</div></div><div style="color:#007aff;font-size:14px">›</div></div>';});
+h+='</div>';openScreen('Files',h);
+}
+function openFile(name){
+ttl.textContent=name;
+const key=name.replace('.jpg','');
+if(IMG[key]){bdy.innerHTML='<div class="card"><h3>'+name+'</h3><img src="'+IMG[key]+'" style="width:100%;border-radius:10px"></div>';}
+else{bdy.innerHTML='<div class="card"><h3>'+name+'</h3><div class="file-preview"><div style="font-size:40px;margin-bottom:8px">📄</div><div style="direction:ltr;font-weight:600;color:#1c1c1e;font-size:12px">'+name+'</div><div style="margin-top:6px;direction:ltr">PDF files need to be hosted online</div></div></div>';}
+nav.innerHTML='';
+}
+
+function openCalc(){
+ttl.textContent='Calculator';
+bdy.innerHTML='<div style="display:flex;flex-direction:column;height:100%"><div class="calc-disp" id="cd">0</div><div class="calc-keys"><button class="ck fn" data-c="AC">AC</button><button class="ck fn" data-c="±">±</button><button class="ck fn" data-c="%">%</button><button class="ck op" data-c="÷">÷</button><button class="ck" data-n="7">7</button><button class="ck" data-n="8">8</button><button class="ck" data-n="9">9</button><button class="ck op" data-c="×">×</button><button class="ck" data-n="4">4</button><button class="ck" data-n="5">5</button><button class="ck" data-n="6">6</button><button class="ck op" data-c="-">−</button><button class="ck" data-n="1">1</button><button class="ck" data-n="2">2</button><button class="ck" data-n="3">3</button><button class="ck op" data-c="+">+</button><button class="ck zero" data-n="0">0</button><button class="ck" data-c=".">.</button><button class="ck op" data-c="=">=</button></div></div>';
+nav.innerHTML='';scr.classList.add('open');
+let cur='0',pv=null,op=null,nn=true;const cd=document.getElementById('cd');function u(){cd.textContent=cur;}
+document.querySelectorAll('.ck').forEach(b=>b.addEventListener('click',()=>{const n=b.dataset.n,c=b.dataset.c;
+if(n!==undefined){if(nn){cur=n;nn=false;}else{cur=cur==='0'?n:cur+n;}u();}
+else if(c==='AC'){cur='0';pv=null;op=null;nn=true;u();}
+else if(c==='±'){cur=cur.startsWith('-')?cur.slice(1):'-'+cur;u();}
+else if(c==='%'){cur=String(parseFloat(cur)/100);u();}
+else if(c==='.'){if(!cur.includes('.')){cur+='.';u();}}
+else if(['+','-','×','÷'].includes(c)){pv=parseFloat(cur);op=c;nn=true;}
+else if(c==='='){if(op&&pv!==null){const b2=parseFloat(cur);let r=0;if(op==='+')r=pv+b2;else if(op==='-')r=pv-b2;else if(op==='×')r=pv*b2;else if(op==='÷')r=b2!==0?pv/b2:'Error';cur=String(r);op=null;pv=null;nn=true;u();}}
+}));
+}
+document.querySelectorAll('.app').forEach(a=>a.addEventListener('click',()=>openApp(a.dataset.a)));
+</script>
+</body>
+</html>
